@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dotnetcontainerzeroblockers
+  namespace: "{{NAMESPACE}}"
+  labels:
+    app: dotnetcontainerzeroblockers
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dotnetcontainerzeroblockers
+  template:
+    metadata:
+      labels:
+        app: dotnetcontainerzeroblockers
+    spec:
+      containers:
+        - name: dotnetcontainerzeroblockers
+          image: "{{IMAGE_URI}}"
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+            - name: AppSettings__RefreshTokenTTL
+              value: "{{AppSettings__RefreshTokenTTL}}"
+            - name: AppSettings__Secret
+              valueFrom:
+                secretKeyRef:
+                  name: dotnetcontainerzeroblockers-secrets
+                  key: AppSettings__Secret
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
