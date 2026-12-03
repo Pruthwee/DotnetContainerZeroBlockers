@@ -1,0 +1,25 @@
+services:
+  dotnetcont0block:
+    image: dotnetcont0block:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dotnetcont0block
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Production}"
+      # Credential: the JWT signing secret, bound to AppSettings:Secret
+      AppSettings__Secret: "${AppSettings__Secret:?set AppSettings__Secret}"
+      AppSettings__RefreshTokenTTL: "${APPSETTINGS_REFRESHTOKENTTL:-2}"
+      Logging__LogLevel__Default: "${LOGGING_LOGLEVEL_DEFAULT:-Information}"
+    volumes:
+      # configuration (the secret in this file is overridden by AppSettings__Secret)
+      - ./appsettings.json:/app/appsettings.json:ro
+      # data / logs
+      - dotnetcont0block-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  dotnetcont0block-data:
