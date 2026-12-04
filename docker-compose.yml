@@ -1,0 +1,24 @@
+services:
+  dotnet-cont-zeroblockers:
+    image: dotnet-cont-zeroblockers:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dotnet-cont-zeroblockers
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      # Credential: JWT signing secret (configuration key AppSettings:Secret), taken from the shell running compose
+      AppSettings__Secret: ${AppSettings__Secret:?set AppSettings__Secret}
+      AppSettings__RefreshTokenTTL: ${AppSettings__RefreshTokenTTL:-2}
+      Logging__LogLevel__Default: ${Logging__LogLevel__Default:-Information}
+    volumes:
+      # configuration (read-only); environment variables above override its values
+      - ./appsettings.json:/app/appsettings.json:ro
+      # application data
+      - app-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  app-data:

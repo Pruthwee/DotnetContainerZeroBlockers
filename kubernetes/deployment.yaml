@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dotnet-cont-zeroblockers
+  namespace: dotnet-cont-zeroblockers
+  labels:
+    app: dotnet-cont-zeroblockers
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dotnet-cont-zeroblockers
+  template:
+    metadata:
+      labels:
+        app: dotnet-cont-zeroblockers
+    spec:
+      containers:
+        - name: dotnet-cont-zeroblockers
+          image: "{{IMAGE_URI}}"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+            - name: AppSettings__RefreshTokenTTL
+              value: "{{APPSETTINGS__REFRESHTOKENTTL}}"
+            - name: Logging__LogLevel__Default
+              value: "{{LOGGING__LOGLEVEL__DEFAULT}}"
+            - name: AppSettings__Secret
+              valueFrom:
+                secretKeyRef:
+                  name: dotnet-cont-zeroblockers-secrets
+                  key: AppSettings__Secret
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+          # The application has no health endpoint, so both probes check the TCP port.
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
